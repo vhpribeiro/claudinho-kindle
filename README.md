@@ -34,3 +34,12 @@ Depois de mudar algo (cidade, visual), rode o mesmo comando: o endereço continu
   porcentagens de uso, a hora em que zeram e o estado (trabalhando, esperando, pronto), nunca arquivos ou comandos.
 - **Chaves:** ficam em `.data/nuvem.json`, fora do git. Para trocar as duas, apague esse arquivo e publique de novo.
 - **Parar de enviar:** apague `.data/nuvem.json`. **Tirar do ar:** `cd nuvem && npx wrangler delete`.
+
+## Uso pelo app do Claude
+
+As porcentagens vêm da linha de rodapé do Claude Code no Terminal. Quando uma sessão **local** do app termina uma resposta
+e a última leitura tem mais de 15 minutos, o Mac manda uma mensagem mínima ao Claude (Haiku) em segundo plano só para ler
+os limites. Isso gasta um pouquinho do plano. Sessões na nuvem não disparam a leitura, mas o gasto delas entra no total.
+
+- Ler agora: `bun scripts/claudinho-uso.ts`. O resultado da última leitura fica em `.data/uso.log`.
+- Desligar: apague o bloco do `Stop` em `scripts/claudinho-hook.ts`.

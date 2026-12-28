@@ -35,6 +35,6 @@ const url = readFileSync(saidas, "utf-8").split("\n").filter(Boolean).map(l => J
   || fail("Publicou, mas não achei o endereço. Copie a mensagem acima e mande para o Claude.");
 const base = (url.startsWith("http") ? url : `https://${url}`).replace(/\/$/, "");
 writeFileSync(conf, JSON.stringify({ url: base, chave, token }, null, 2), { mode: 0o600 });
-for (const f of ["enviado-uso.json", "enviado-sessao.json"]) rmSync(join(data, f), { force: true });
+for (const f of ["enviado-uso.json", "enviado-sessao.json", "uso-tentativa.json"]) rmSync(join(data, f), { force: true });
 
 console.log(`\n✓ Painel no ar! Abra no Kindle (e não compartilhe, quem tiver o endereço vê o painel):\n\n   ${base}/${chave}\n`);
