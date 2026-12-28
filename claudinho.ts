@@ -112,7 +112,7 @@ async function loadNews() {
   const xml = await (await get(RSS)).text();
   const titles = [...xml.matchAll(/<item[\s>][\s\S]*?<title[^>]*>([\s\S]*?)<\/title>/g)].map(m => decode(m[1])).filter(Boolean);
   if (!titles.length) throw new Error("RSS sem manchetes");
-  news = titles.slice(0, 4);
+  news = titles.slice(0, 6);
 }
 
 function every(minutes: number, name: string, fn: () => Promise<void>) {
@@ -215,18 +215,22 @@ export function claudinhoPage(): string {
 table{border-collapse:collapse}.top,.full,.bar{width:100%}.top{background:#000;color:#fff;table-layout:fixed}
 .chef{width:50%;text-align:center;vertical-align:middle}.chef img{width:92%}
 .st{padding:14px 14px 16px 6px;vertical-align:middle}.clock{font-size:68px;font-weight:bold;line-height:1}
-.date{font-size:18px;color:#ccc}.title{font-size:27px;font-weight:bold;margin-top:14px}
-.sub{font-size:17px;color:#ccc;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.date{font-size:18px;color:#fff}.title{font-size:27px;font-weight:bold;margin-top:14px}
+.sub{font-size:17px;color:#fff;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 .box{margin:0 18px;padding:11px 0;border-top:3px solid #000}.top+.box{border-top:0}
-.h{font-size:15px;font-weight:bold;letter-spacing:2px;margin-bottom:5px}.r{float:right;font-weight:normal;letter-spacing:0;color:#444}
-.u{width:47%}.gap{width:6%}.pct{font-size:42px}.lb{font-size:19px}.sm{font-size:17px;color:#333}
+.h{font-size:15px;font-weight:bold;letter-spacing:2px;margin-bottom:5px}.r{float:right;font-weight:normal;letter-spacing:0;color:#000}
+.u{width:47%}.gap{width:6%}.pct{font-size:42px}.lb{font-size:19px}.sm{font-size:17px;color:#000}
 .bar{margin:4px 0;table-layout:fixed}.bar td{height:18px;border:2px solid #fff}.on{background:#000}.off{background:#ccc}
 .big{font-size:38px}.n{font-size:19px;line-height:1.25;padding:5px 0;border-bottom:1px solid #aaa}
 </style></head><body><div id="p">${claudinhoBody()}</div><script>
 (function(){var p=document.getElementById("p"),last="",fails=0;
+// Tira as últimas manchetes até caber na tela, para não cortar nem criar barra de rolagem
+function fit(){var n=p.querySelectorAll(".n"),i=n.length;
+while(i-->1&&p.offsetHeight>window.innerHeight)n[i].parentNode.removeChild(n[i]);}
+fit();window.onresize=fit;
 function tick(){var x=new XMLHttpRequest();x.open("GET","/claudinho?parte=1&t="+(+new Date()),true);
 x.onreadystatechange=function(){if(x.readyState!==4)return;
-if(x.status===200){fails=0;if(x.responseText!==last){last=x.responseText;p.innerHTML=last;}}
+if(x.status===200){fails=0;if(x.responseText!==last){last=x.responseText;p.innerHTML=last;fit();}}
 else if(++fails===3){last="";p.innerHTML='<div class="box"><b class="big">Sem conexão</b><br>O computador dormiu ou saiu do Wi-Fi.</div>';}};
 x.send(null);}
 setInterval(tick,30000);})();
