@@ -1,6 +1,7 @@
 #!/bin/bash
 # ClaudeCode Ink HUD — quick control
-SERVER="/Users/dangjin/Code/kindle-todo/server.ts"
+# Acha o server.ts ao lado deste script, mesmo chamado por um link em /usr/local/bin
+SERVER="$(cd "$(dirname "$(readlink -f "${BASH_SOURCE[0]}")")" && pwd)/server.ts"
 PORT=3456
 
 get_ip() {

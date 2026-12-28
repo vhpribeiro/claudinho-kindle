@@ -2,11 +2,24 @@
 
 ![Prévia do painel, com números e manchetes de exemplo](docs/screenshots/claudinho.png)
 
-Base: [claudecode-ink-hud](https://github.com/DangJin/claudecode-ink-hud) (MIT, segundo o README original, em `README-ink-hud.md`).
-Mascote: [kindle-claude](https://github.com/guithepc/kindle-claude) (MIT, ver `claudinho-LICENSE.txt`).
+Transforma um Kindle num painel de parede para o [Claude Code](https://claude.com/claude-code): mostra quanto você já
+usou do plano (janela de 5 horas e semana), se o Claude está trabalhando ou esperando por você, o clima e as manchetes do dia.
+Funciona no navegador do Kindle, sem jailbreak.
 
-1. Instale o [Bun](https://bun.sh) no computador onde você usa o Claude Code.
-2. Troque a cidade em `claudinho.config.json` (nome, latitude, longitude e fuso; o RSS também, se quiser).
+> Projeto pessoal de fã, sem ligação com a Anthropic. "Claude" é marca da Anthropic.
+
+## O que você precisa
+
+- Claude Code instalado e um plano Pro ou Max (as porcentagens de uso vêm dele).
+- [Bun](https://bun.sh) no computador onde você usa o Claude Code. Testado no macOS.
+- Um Kindle com navegador (Paperwhite, Oasis, Scribe e afins).
+- Para a versão na nuvem: uma conta grátis na Cloudflare e o Node 22.19 ou mais novo.
+
+## Instalação
+
+1. Clone este repositório e instale o [Bun](https://bun.sh).
+2. Troque a cidade em `claudinho.config.json`. Ele vem com Campo Grande (MS) e as manchetes do G1 como exemplo:
+   ajuste nome, latitude, longitude, fuso (`America/Sao_Paulo`, por exemplo) e, se quiser, o RSS e o nome da fonte.
 3. Nesta pasta, rode `bun scripts/claudinho-setup.ts`. Ele altera o `settings.json` do Claude Code,
    faz um backup antes e mantém os hooks e a statusline que você já tinha.
 4. Rode `bun server.ts` e deixe aberto.
@@ -43,3 +56,11 @@ os limites. Isso gasta um pouquinho do plano. Sessões na nuvem não disparam a 
 
 - Ler agora: `bun scripts/claudinho-uso.ts`. O resultado da última leitura fica em `.data/uso.log`.
 - Desligar: apague o bloco do `Stop` em `scripts/claudinho-hook.ts`.
+
+## Créditos e licença
+
+- Base: [claudecode-ink-hud](https://github.com/DangJin/claudecode-ink-hud), de DangJin (MIT). README original em `README-ink-hud.md`.
+- Mascote: [kindle-claude](https://github.com/guithepc/kindle-claude), de Guilherme Pessoa (MIT, ver `claudinho-LICENSE.txt`).
+- Detalhes em [`THIRD-PARTY-NOTICES.md`](THIRD-PARTY-NOTICES.md).
+
+O resto do código está sob a licença MIT, em [`LICENSE`](LICENSE).
