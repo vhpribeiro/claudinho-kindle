@@ -30,7 +30,7 @@ if (mode === "statusline") {
   const at = (w: any) => {
     if (!w?.resets_at) return "";
     const t = new Date(typeof w.resets_at === "number" ? w.resets_at * 1000 : w.resets_at);
-    return isNaN(+t) ? "" : ` (zera ${t.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Campo_Grande" })})`;
+    return isNaN(+t) ? "" : ` (zera ${t.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" })})`;
   };
   const rl = d.rate_limits, ctx = d.context_window?.used_percentage;
   const parts = [d.model?.display_name || "Claude", `5h ${p(rl?.five_hour)}${at(rl?.five_hour)}`, `semana ${p(rl?.seven_day)}`];
