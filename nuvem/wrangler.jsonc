@@ -1,0 +1,12 @@
+{
+  "name": "claudinho",
+  "main": "worker.ts",
+  "compatibility_date": "2026-01-01",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": true,
+  "preview_urls": false,
+  // O endereço contém a chave do painel: não guarde logs de acesso
+  "observability": { "enabled": false },
+  "durable_objects": { "bindings": [{ "name": "PAINEL", "class_name": "PainelDO" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["PainelDO"] }]
+}
