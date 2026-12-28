@@ -25,13 +25,22 @@ if (mode === "hook" && d.hook_event_name === "Stop" && !process.env.CLAUDINHO_LE
 }
 
 if (mode === "statusline") {
+  // Linha de uso sempre aparece; a statusline que você já tinha (ex.: Orca) vem embaixo, se imprimir algo.
+  const p = (w: any) => w?.used_percentage == null ? "--" : Math.round(w.used_percentage) + "%";
+  const at = (w: any) => {
+    if (!w?.resets_at) return "";
+    const t = new Date(typeof w.resets_at === "number" ? w.resets_at * 1000 : w.resets_at);
+    return isNaN(+t) ? "" : ` (zera ${t.toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit", timeZone: "America/Campo_Grande" })})`;
+  };
+  const rl = d.rate_limits, ctx = d.context_window?.used_percentage;
+  const parts = [d.model?.display_name || "Claude", `5h ${p(rl?.five_hour)}${at(rl?.five_hour)}`, `semana ${p(rl?.seven_day)}`];
+  if (ctx != null) parts.push(`contexto ${Math.round(ctx)}%`);
+  console.log(parts.join(" | "));
+
   const orig = join(DATA, "statusline-original.txt");
-  if (existsSync(orig)) { // mantém a statusline que você já tinha
+  if (existsSync(orig)) {
     const shell = process.platform === "win32" ? ["cmd", "/c"] : ["sh", "-c"];
     const r = Bun.spawnSync([...shell, readFileSync(orig, "utf-8")], { stdin: Buffer.from(raw), stdout: "pipe" });
-    process.stdout.write(r.stdout);
-  } else {
-    const p = (w: any) => w?.used_percentage == null ? "--" : Math.round(w.used_percentage) + "%";
-    console.log(`${d.model?.display_name || "Claude"} | 5h ${p(d.rate_limits?.five_hour)} | semana ${p(d.rate_limits?.seven_day)}`);
+    if (r.stdout.toString().trim()) process.stdout.write(r.stdout);
   }
 }
