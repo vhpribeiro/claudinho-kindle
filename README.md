@@ -26,7 +26,9 @@ Funciona no navegador do Kindle, sem jailbreak.
 5. No navegador do Kindle, no mesmo Wi-Fi, abra o endereço que aparece em `Chef:`, `http://<ip>:3456/claudinho`.
 
 Se não abrir, veja se o firewall do computador libera a porta 3456.
-Para a tela não apagar, digite `~ds` na busca do Kindle (nem todo modelo aceita; reiniciar desfaz).
+Para a tela não apagar, ligue o Kindle no computador pelo cabo USB, crie um arquivo vazio chamado `TESTD_PREVENT_SCREENSAVER`
+na raiz dele (no Mac: `touch /Volumes/Kindle/TESTD_PREVENT_SCREENSAVER`), ejete e reinicie o Kindle. Usado em um Kindle de
+8ª geração com firmware 5.15.1; em outros modelos pode não funcionar. Para desfazer, apague o arquivo e reinicie.
 Para desligar: `bun scripts/claudinho-setup.ts remover`. Não mova a pasta sem rodar o setup de novo.
 Qualquer aparelho na sua rede consegue ver o painel.
 
