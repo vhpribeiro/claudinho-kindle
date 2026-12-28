@@ -1,9 +1,10 @@
 # Claudinho no Kindle, sem jailbreak
 
-![Prévia do painel, com números e manchetes de exemplo](docs/screenshots/claudinho.png)
+![Prévia do painel, com uso e clima de exemplo](docs/screenshots/claudinho.png)
 
 Transforma um Kindle num painel de parede para o [Claude Code](https://claude.com/claude-code): mostra quanto você já
-usou do plano (janela de 5 horas e semana), se o Claude está trabalhando ou esperando por você, o clima e as manchetes do dia.
+usou do plano (janela de 5 horas e semana), se o Claude está trabalhando ou esperando por você, o clima, seus treinos
+do Strava (com o Claudinho levantando a barra nos dias em que você treinou) e os placares da rodada da NFL.
 Funciona no navegador do Kindle, sem jailbreak.
 
 > Projeto pessoal de fã, sem ligação com a Anthropic. "Claude" é marca da Anthropic.
@@ -18,8 +19,8 @@ Funciona no navegador do Kindle, sem jailbreak.
 ## Instalação
 
 1. Clone este repositório e instale o [Bun](https://bun.sh).
-2. Troque a cidade em `claudinho.config.json`. Ele vem com Campo Grande (MS) e as manchetes do G1 como exemplo:
-   ajuste nome, latitude, longitude, fuso (`America/Sao_Paulo`, por exemplo) e, se quiser, o RSS e o nome da fonte.
+2. Troque a cidade em `claudinho.config.json`. Ele vem com Campo Grande (MS) como exemplo:
+   ajuste nome, latitude, longitude e fuso (`America/Sao_Paulo`, por exemplo).
 3. Nesta pasta, rode `bun scripts/claudinho-setup.ts`. Ele altera o `settings.json` do Claude Code,
    faz um backup antes e mantém os hooks e a statusline que você já tinha.
 4. Rode `bun server.ts` e deixe aberto.
@@ -31,6 +32,17 @@ na raiz dele (no Mac: `touch /Volumes/Kindle/TESTD_PREVENT_SCREENSAVER`), ejete 
 8ª geração com firmware 5.15.1; em outros modelos pode não funcionar. Para desfazer, apague o arquivo e reinicie.
 Para desligar: `bun scripts/claudinho-setup.ts remover`. Não mova a pasta sem rodar o setup de novo.
 Qualquer aparelho na sua rede consegue ver o painel.
+
+## Treinos do Strava (opcional)
+
+Sem isso, a caixa de treino só mostra como conectar. Os placares da NFL não precisam de nada.
+
+1. Em <https://www.strava.com/settings/api>, crie um app (grátis). Em "Authorization Callback Domain", ponha `localhost`.
+2. Rode `bun scripts/claudinho-strava.ts`, cole o Client ID e o Client Secret e autorize no navegador que abrir.
+3. Reinicie o `bun server.ts`. Se usar a versão na nuvem, rode `bun scripts/claudinho-nuvem.ts` de novo.
+
+O painel olha as últimas 12 semanas a cada 30 minutos. As chaves ficam em `.data/strava.json`, fora do git; para
+desconectar, apague esse arquivo e revogue o acesso em <https://www.strava.com/settings/apps>.
 
 ## Na nuvem, sem depender do Mac ligado
 
@@ -47,6 +59,7 @@ Depois de mudar algo (cidade, visual), rode o mesmo comando: o endereço continu
 
 - **Privacidade:** o endereço contém uma chave secreta; quem tiver ele vê o painel. Só vão para a nuvem as
   porcentagens de uso, a hora em que zeram e o estado (trabalhando, esperando, pronto), nunca arquivos ou comandos.
+  Com o Strava conectado, as chaves dele vão como segredo do Cloudflare, e o painel mostra o resumo dos treinos.
 - **Chaves:** ficam em `.data/nuvem.json`, fora do git. Para trocar as duas, apague esse arquivo e publique de novo.
 - **Parar de enviar:** apague `.data/nuvem.json`. **Tirar do ar:** `cd nuvem && npx wrangler delete`.
 

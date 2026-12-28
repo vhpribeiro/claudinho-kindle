@@ -2,7 +2,5 @@
   "cidade": "Campo Grande",
   "latitude": -20.4428,
   "longitude": -54.6464,
-  "fuso": "America/Campo_Grande",
-  "rss": "https://g1.globo.com/rss/g1/",
-  "fonte": "G1"
+  "fuso": "America/Campo_Grande"
 }

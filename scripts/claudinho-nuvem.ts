@@ -20,7 +20,10 @@ const chave = old.chave || Array.from({ length: 12 }, () => abc[randomInt(abc.le
 const token = old.token || randomBytes(32).toString("hex");
 
 rmSync(saidas, { force: true });
-writeFileSync(segredos, JSON.stringify({ CHAVE: chave, TOKEN: token }), { mode: 0o600 });
+// Com o Strava conectado (scripts/claudinho-strava.ts), a nuvem busca o treino sozinha
+const strava = join(data, "strava.json");
+const extra = existsSync(strava) ? { STRAVA: readFileSync(strava, "utf-8") } : {};
+writeFileSync(segredos, JSON.stringify({ CHAVE: chave, TOKEN: token, ...extra }), { mode: 0o600 });
 let code: number;
 try {
   code = Bun.spawnSync(["npx", "--yes", WRANGLER, "deploy", "--secrets-file", segredos], {

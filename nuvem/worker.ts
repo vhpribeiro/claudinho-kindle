@@ -5,16 +5,15 @@
  *   POST /evento           enviado pelo Mac, com "Authorization: Bearer <TOKEN>"
  */
 import { DurableObject } from "cloudflare:workers";
-import { applyEvent, fetchNews, fetchWeather, parseWeather, renderBody, renderPage, spritePng, type Painel } from "../claudinho-core";
+import { applyEvent, fetchNfl, fetchTreino, fetchWeather, parseWeather, renderBody, renderPage, spritePng, stravaToken, type Painel, type StravaAuth } from "../claudinho-core";
 import cfg from "../claudinho.config.json";
 
-type Env = { PAINEL: DurableObjectNamespace<PainelDO>; CHAVE?: string; TOKEN?: string; METEO_URL?: string; RSS_URL?: string };
-const FRESH = 20 * 60e3, RETRY = 5 * 60e3;
+type Env = { PAINEL: DurableObjectNamespace<PainelDO>; CHAVE?: string; TOKEN?: string; METEO_URL?: string; NFL_URL?: string; STRAVA?: string };
+const FRESH = 20 * 60e3, RETRY = 5 * 60e3, NFL_FRESH = 10 * 60e3, TREINO_FRESH = 30 * 60e3;
 
 export class PainelDO extends DurableObject<Env> {
   painel: Painel = { sessions: {} };
-  tried = { weather: 0, news: 0 };
-  newsTs = 0;
+  tried = { weather: 0, nfl: 0, treino: 0 };
 
   constructor(ctx: DurableObjectState, env: Env) {
     super(ctx, env);
@@ -33,9 +32,13 @@ export class PainelDO extends DurableObject<Env> {
       this.tried.weather = now;
       jobs.push(fetchWeather(cfg, this.env.METEO_URL).then(w => { this.painel.weather = w; this.painel.weatherTs = Date.now(); }));
     }
-    if (now - this.newsTs > FRESH && now - this.tried.news > RETRY) {
-      this.tried.news = now;
-      jobs.push(fetchNews(this.env.RSS_URL || cfg.rss).then(n => { this.painel.news = n; this.newsTs = Date.now(); }));
+    if (now - (this.painel.nflTs || 0) > NFL_FRESH && now - this.tried.nfl > RETRY) {
+      this.tried.nfl = now;
+      jobs.push(fetchNfl(this.env.NFL_URL).then(n => { this.painel.nfl = n; this.painel.nflTs = Date.now(); }));
+    }
+    if (this.env.STRAVA && now - (this.painel.treinoTs || 0) > TREINO_FRESH && now - this.tried.treino > RETRY) {
+      this.tried.treino = now;
+      jobs.push(this.treino());
     }
     if (!jobs.length) return;
     const done = await Promise.allSettled(jobs);
@@ -43,10 +46,23 @@ export class PainelDO extends DurableObject<Env> {
     if (done.some(d => d.status === "fulfilled")) await this.save();
   }
 
+  /** O Strava pode trocar o refresh_token: o mais novo fica guardado aqui, o segredo STRAVA só vale na primeira vez. */
+  async treino() {
+    const saved = await this.ctx.storage.get<StravaAuth>("strava");
+    const first: StravaAuth = JSON.parse(this.env.STRAVA!);
+    const auth = await stravaToken(saved && saved.client_id === first.client_id && !this.newer(first, saved) ? saved : first);
+    await this.ctx.storage.put("strava", auth);
+    this.painel.treino = await fetchTreino(auth.access_token!, cfg.fuso);
+    this.painel.treinoTs = Date.now();
+  }
+
+  /** Um segredo publicado depois de uma nova autorização vale mais que o guardado. */
+  newer(secret: StravaAuth & { at?: number }, saved: StravaAuth & { at?: number }) { return (secret.at || 0) > (saved.at || 0); }
+
   async view(base: string, part: boolean): Promise<string> {
     // Na primeira vez espera os dados; depois responde na hora e atualiza por trás
     const job = this.refresh();
-    if (!this.painel.news) await job; else this.ctx.waitUntil(job);
+    if (!this.painel.nfl) await job; else this.ctx.waitUntil(job);
     return (part ? renderBody : renderPage)(this.painel, cfg, base, true);
   }
 }
