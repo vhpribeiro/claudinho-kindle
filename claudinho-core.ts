@@ -6,11 +6,12 @@
 import { deflateSync, crc32 } from "node:zlib";
 import { Buffer } from "node:buffer";
 import spriteData from "./claudinho-sprites.json";
+import { PROFISSOES, ehProfissao, profissaoDe, type Profissao } from "./claudinho-profissao";
 
 const sprites = spriteData as Record<string, string[]>;
 
 export type Config = { cidade: string; latitude: number; longitude: number; fuso: string };
-type Session = { status: "working" | "waiting" | "done"; tool: string; desc: string; ts: number };
+type Session = { status: "working" | "waiting" | "done"; tool: string; desc: string; ts: number; prof?: Profissao; profTs?: number };
 type Window = { pct: number; resets: number };
 export type Weather = { now: number; code: number; min: number; max: number; rain: number };
 export type Game = { a: string; h: string; as: number | null; hs: number | null; state: "pre" | "in" | "post"; ot: boolean; start: number; period: number };
@@ -39,18 +40,25 @@ export function applyEvent(saved: Painel, e: any) {
   }
   const id = String(e.session_id || "?");
   const prev = saved.sessions[id];
+  // Profissão: vem pronta do Mac; num evento antigo, sem ela, sai do nome da ferramenta
+  const veio = ehProfissao(e.profissao) ? e.profissao : e.hook_event_name === "PreToolUse" ? profissaoDe(e.tool_name, e.tool_input) : undefined;
+  const keep = { prof: prev?.prof, profTs: prev?.profTs };
+  // Troca no máximo a cada minuto, para o Kindle (que atualiza de minuto em minuto) não pular de uma para outra;
+  // erro e deploy entram na hora.
+  if (veio && veio !== prev?.prof && (!prev?.profTs || now - prev.profTs > 60e3 || veio === "bombeiro" || veio === "astronauta"))
+    Object.assign(keep, { prof: veio, profTs: now });
   switch (e.hook_event_name) {
     case "PreToolUse": {
       const name = String(e.tool_name || "?").replace(/^mcp__(.+?)__.*/, "mcp:$1");
-      saved.sessions[id] = { status: "working", tool: name, desc: describe(e.tool_input), ts: now };
+      saved.sessions[id] = { status: "working", tool: name, desc: describe(e.tool_input), ts: now, ...keep };
       break;
     }
     case "PostToolUse":
     case "UserPromptSubmit":
-      saved.sessions[id] = { status: "working", tool: prev?.tool || "", desc: prev?.desc || "", ts: now };
+      saved.sessions[id] = { status: "working", tool: prev?.tool || "", desc: prev?.desc || "", ts: now, ...keep };
       break;
-    case "Notification": saved.sessions[id] = { status: "waiting", tool: "", desc: "", ts: now }; break;
-    case "Stop": saved.sessions[id] = { status: "done", tool: "", desc: "", ts: now }; break;
+    case "Notification": saved.sessions[id] = { status: "waiting", tool: "", desc: "", ts: now, ...keep }; break;
+    case "Stop": saved.sessions[id] = { status: "done", tool: "", desc: "", ts: now, ...keep }; break;
     case "SessionEnd": delete saved.sessions[id]; break;
   }
   for (const k in saved.sessions) if (now - saved.sessions[k].ts > 6 * 3600e3) delete saved.sessions[k];
@@ -264,11 +272,12 @@ export function renderBody(saved: Painel, cfg: Config, base: string, clientWeath
   const weatherAge = now - (saved.weatherTs || 0);
   const weather = weatherAge < 3 * 3600e3 ? saved.weather : undefined;
   let pose = "descansando", title = "Descansando", sub = "nada no fogo";
+  const prof = PROFISSOES[s?.prof || "cozinheiro"];
   if (s?.status === "working") {
-    pose = ["sopa", "cebola", "frigideira", "tempero"][Math.floor(now / 120e3) % 4];
-    title = "Cozinhando..."; sub = [s.tool, s.desc].filter(Boolean).join(" · ") || "mão na massa";
+    pose = prof.etapas[Math.floor(now / 60e3) % prof.etapas.length];
+    title = prof.fazendo; sub = [s.tool, s.desc].filter(Boolean).join(" · ") || "mão na massa";
   } else if (s?.status === "waiting") { pose = "esperando"; title = "Esperando você"; sub = "tem pedido na bancada"; }
-  else if (s?.status === "done") { pose = "prato"; title = "Prato pronto!"; sub = `terminou às ${hour(s.ts)}`; }
+  else if (s?.status === "done") { pose = prof.fim; title = prof.feito; sub = `terminou às ${hour(s.ts)}`; }
   const frame = Math.floor(now / 30e3) % 2 + 1;
   const date = fmt(now, { weekday: "short", day: "2-digit", month: "2-digit" }).replace(",", "");
   const temp = weather ? ` <span class="temp">${weather.now}°</span>` : "";

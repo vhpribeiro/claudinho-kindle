@@ -9,6 +9,22 @@ Funciona no navegador do Kindle, sem jailbreak.
 
 > Projeto pessoal de fã, sem ligação com a Anthropic. "Claude" é marca da Anthropic.
 
+## O Claudinho troca de profissão
+
+Enquanto o Claude trabalha, o Claudinho muda de emprego conforme o que está sendo feito, e passa pelas 4 etapas da
+rotina de cada um (uma por minuto). Quando o Claude termina, aparece a pose de "terminei" da profissão.
+
+| Profissão | Quando | Terminou |
+|---|---|---|
+| Detetive | lendo e buscando (Read, Grep, buscas na web, `git status`, `cat`...) | Caso resolvido! |
+| Dev | editando arquivos | Código pronto! |
+| Bombeiro | rodando teste, build ou lint, ou quando uma ferramenta volta com erro | Incêndio apagado! |
+| Astronauta | `git push`, deploy, publicação | Missão cumprida! |
+| Cozinheiro | todo o resto | Prato pronto! |
+
+A regra fica em `claudinho-profissao.ts`. Para não pular de uma para outra, troca no máximo uma vez por minuto
+(erro e deploy entram na hora).
+
 ## O que você precisa
 
 - Claude Code instalado e um plano Pro ou Max (as porcentagens de uso vêm dele).
@@ -58,7 +74,8 @@ com ele desligado, o painel mostra a última leitura. O setup do passo 3 continu
 Depois de mudar algo (cidade, visual), rode o mesmo comando: o endereço continua igual.
 
 - **Privacidade:** o endereço contém uma chave secreta; quem tiver ele vê o painel. Só vão para a nuvem as
-  porcentagens de uso, a hora em que zeram e o estado (trabalhando, esperando, pronto), nunca arquivos ou comandos.
+  porcentagens de uso, a hora em que zeram, o estado (trabalhando, esperando, pronto) e o nome da profissão do
+  Claudinho (detetive, dev...), nunca arquivos ou comandos.
   Com o Strava conectado, as chaves dele vão como segredo do Cloudflare, e o painel mostra o resumo dos treinos.
 - **Chaves:** ficam em `.data/nuvem.json`, fora do git. Para trocar as duas, apague esse arquivo e publique de novo.
 - **Parar de enviar:** apague `.data/nuvem.json`. **Tirar do ar:** `cd nuvem && npx wrangler delete`.

@@ -2,6 +2,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "fs";
 import { createHash } from "crypto";
 import { join } from "path";
+import { deuErro, profissaoDe, type Profissao } from "../claudinho-profissao";
 
 export const DATA = join(import.meta.dir, "..", ".data");
 export const readJson = (file: string): any => { try { return JSON.parse(readFileSync(join(DATA, file), "utf-8")); } catch { return {}; } };
@@ -37,10 +38,13 @@ export async function sendEvent(d: any) {
   const state = STATE[d.hook_event_name];
   if (!state) return;
   const inp = d.tool_input;
-  const local = { hook_event_name: d.hook_event_name, session_id: d.session_id, tool_name: d.tool_name,
+  // Profissão do Claudinho: decidida aqui, onde se vê a ferramenta e o comando
+  const profissao: Profissao | undefined = d.hook_event_name === "PreToolUse" ? profissaoDe(d.tool_name, inp)
+    : d.hook_event_name === "PostToolUse" && deuErro(d.tool_response) ? "bombeiro" : undefined;
+  const local = { hook_event_name: d.hook_event_name, session_id: d.session_id, tool_name: d.tool_name, profissao,
     tool_input: inp && { file_path: inp.file_path, notebook_path: inp.notebook_path, description: inp.description, pattern: inp.pattern, query: inp.query } };
-  // Para a nuvem vai só o estado: nada de arquivo, comando ou projeto
+  // Para a nuvem vai só o estado e a profissão: nada de arquivo, comando ou projeto
   const session_id = createHash("sha256").update(String(d.session_id)).digest("hex").slice(0, 12);
-  const cloud = { hook_event_name: state === "working" ? "UserPromptSubmit" : d.hook_event_name, session_id };
-  return Promise.allSettled([toLocal(local), toCloud("enviado-sessao.json", `${session_id} ${state}`, cloud)]);
+  const cloud = { hook_event_name: state === "working" ? "UserPromptSubmit" : d.hook_event_name, session_id, profissao };
+  return Promise.allSettled([toLocal(local), toCloud("enviado-sessao.json", `${session_id} ${state} ${profissao || ""}`, cloud)]);
 }
